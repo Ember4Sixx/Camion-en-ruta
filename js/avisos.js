@@ -57,6 +57,8 @@
 
   // ---------- Calle del vecino ----------
   const GUARDADA = "calleAvisos";
+  const VERSION_REGISTRO = "2"; // súbela (3, 4…) para obligar a todos a volver a elegir calle y activar los avisos
+  const VERSION_CLAVE = "avisosVersion";
   function calleGuardada() { try { return localStorage.getItem(GUARDADA) || ""; } catch (e) { return ""; } }
   function nombreCalle() { const o = selCalle && selCalle.options[selCalle.selectedIndex]; return o && o.value ? o.textContent : ""; }
 
@@ -111,7 +113,7 @@
       let sub = await reg.pushManager.getSubscription();
       if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: claveEnBytes(clave) });
       await guardar(sub, selCalle ? selCalle.value : null);
-      try { localStorage.setItem(GUARDADA, selCalle ? selCalle.value : ""); } catch (e) { /* sin almacenamiento */ }
+      try { localStorage.setItem(GUARDADA, selCalle ? selCalle.value : ""); localStorage.setItem(VERSION_CLAVE, VERSION_REGISTRO); } catch (e) { /* sin almacenamiento */ }
       cerrarPopup();
       mostrar("Avisos activados" + (nombreCalle() ? " para " + nombreCalle() : "") + ". Te llegará una notificación cuando el camión se acerque" + (nombreCalle() ? " a tu calle" : "") + " o si se retrasa o se adelanta, aunque cierres esta página.", { ok: true, boton: "Desactivar avisos" });
     } catch (e) {
@@ -138,6 +140,27 @@
     if (boton.textContent.indexOf("Desactivar") === 0) desactivar();
     else activar();
   });
+
+  // ---------- Reinicio de registros viejos ----------
+  // Los celulares que activaron los avisos antes de esta versión (sin calle elegida con el pop-up)
+  // se "olvidan": se quita su suscripción del navegador y de Supabase y se borra la calle guardada.
+  // Así vuelven a ver el pop-up y tienen que elegir calle y activar los avisos de nuevo.
+  async function reiniciarSiHaceFalta() {
+    let version = null;
+    try { version = localStorage.getItem(VERSION_CLAVE); } catch (e) { return; }
+    if (version === VERSION_REGISTRO) return;
+    try {
+      if (soporta) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        const sub = reg && (await reg.pushManager.getSubscription());
+        if (sub) {
+          await rpc("borrar_suscripcion", { p_endpoint: sub.endpoint }).catch(() => {});
+          await sub.unsubscribe();
+        }
+      }
+      localStorage.removeItem(GUARDADA);
+    } catch (e) { /* si algo falla, se intenta de nuevo la próxima vez */ }
+  }
 
   // ---------- Pop-up de pantalla completa (a quien todavía no tiene avisos) ----------
   // Sale cada vez que se abre la página hasta que el vecino active los avisos y elija su calle.
@@ -245,6 +268,5 @@
   }
 
   cargarCalles();
-  iniciar();
-  revisarPopup();
+  reiniciarSiHaceFalta().then(() => { iniciar(); revisarPopup(); });
 })();
