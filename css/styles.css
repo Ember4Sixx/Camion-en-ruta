@@ -191,6 +191,8 @@ th { background: var(--fondo-alt); }
 .avisos-estado.ok { color: var(--verde-oscuro); }
 .avisos-estado.ok::before { content: "✔ "; }
 .avisos-estado.error { color: #b3261e; }
+.avisos-calle { display: block; margin-top: .8rem; font-weight: 600; }
+.avisos-calle select { display: block; margin-top: .3rem; width: 100%; max-width: 340px; padding: .5rem; font: inherit; border: 1px solid var(--verde-marca); border-radius: 8px; background: #fff; }
 
 /* Prueba de avisos (modo demo de index.html, js/prueba-avisos.js) */
 .demo-avisos { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px dashed var(--verde-marca); }

@@ -14,6 +14,7 @@
   if (!caja) return;
   const boton = document.getElementById("avisos-boton");
   const estado = document.getElementById("avisos-estado");
+  const selCalle = document.getElementById("avisos-calle");
   const clave = cfg.avisos && cfg.avisos.vapidPublica;
   const sb = cfg.supabase || {};
 
@@ -47,10 +48,43 @@
     if (!r.ok) throw new Error("Supabase respondió " + r.status);
   }
 
-  async function guardar(sub) {
+  // calle: id de la calle, "" = quitarla, null = no cambiarla
+  async function guardar(sub, calle) {
     const j = sub.toJSON();
-    await rpc("guardar_suscripcion", { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_ruta: null });
+    await rpc("guardar_suscripcion", { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_ruta: null, p_calle: calle === undefined ? null : calle });
   }
+
+  // ---------- Calle del vecino ----------
+  const GUARDADA = "calleAvisos";
+  function calleGuardada() { try { return localStorage.getItem(GUARDADA) || ""; } catch (e) { return ""; } }
+  function nombreCalle() { const o = selCalle && selCalle.options[selCalle.selectedIndex]; return o && o.value ? o.textContent : ""; }
+
+  async function cargarCalles() {
+    if (!selCalle || !sb.url) return;
+    try {
+      const r = await fetch(sb.url + "/rest/v1/calles?select=id,nombre&order=nombre", { headers: { apikey: sb.anonKey, Authorization: "Bearer " + sb.anonKey } });
+      if (!r.ok) throw new Error(r.status);
+      const calles = await r.json();
+      selCalle.innerHTML = '<option value="">Elige tu calle (opcional)</option>' +
+        calles.map((c) => '<option value="' + c.id + '">' + c.nombre + "</option>").join("");
+      selCalle.value = calleGuardada();
+    } catch (e) {
+      selCalle.innerHTML = '<option value="">No se pudieron cargar las calles</option>';
+    }
+  }
+
+  if (selCalle) selCalle.addEventListener("change", async () => {
+    try { localStorage.setItem(GUARDADA, selCalle.value); } catch (e) { /* sin almacenamiento */ }
+    const reg = await navigator.serviceWorker.getRegistration().catch(() => null);
+    const sub = reg && (await reg.pushManager.getSubscription().catch(() => null));
+    if (!sub || Notification.permission !== "granted") return; // todavía no activó: se guarda al activar
+    try {
+      await guardar(sub, selCalle.value);
+      mostrar(selCalle.value ? "Listo: te avisaremos cuando el camión se acerque a " + nombreCalle() + "." : "Ya no recibirás el aviso de tu calle.", { ok: true, boton: "Desactivar avisos" });
+    } catch (e) {
+      mostrar("No se pudo guardar tu calle (" + e.message + "). Inténtalo otra vez.", { error: true, boton: "Desactivar avisos" });
+    }
+  });
 
   async function registro() {
     const reg = await navigator.serviceWorker.register("sw.js");
@@ -69,8 +103,8 @@
       const reg = await registro();
       let sub = await reg.pushManager.getSubscription();
       if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: claveEnBytes(clave) });
-      await guardar(sub);
-      mostrar("Avisos activados. Te llegará una notificación si el camión se retrasa o se adelanta, aunque cierres esta página.", { ok: true, boton: "Desactivar avisos" });
+      await guardar(sub, selCalle ? selCalle.value : null);
+      mostrar("Avisos activados" + (nombreCalle() ? " para " + nombreCalle() : "") + ". Te llegará una notificación cuando el camión se acerque" + (nombreCalle() ? " a tu calle" : "") + " o si se retrasa o se adelanta, aunque cierres esta página.", { ok: true, boton: "Desactivar avisos" });
     } catch (e) {
       mostrar("No se pudieron activar los avisos (" + e.message + "). Revisa tu conexión e inténtalo otra vez.", { error: true, boton: "Activar avisos" });
     }
@@ -112,12 +146,13 @@
       const reg = await navigator.serviceWorker.getRegistration();
       const sub = reg && (await reg.pushManager.getSubscription());
       if (sub && Notification.permission === "granted") {
-        guardar(sub).catch(() => {}); // por si se borró en Supabase, se vuelve a guardar
+        guardar(sub, calleGuardada() || null).catch(() => {}); // por si se borró en Supabase, se vuelve a guardar
         return mostrar("Avisos activados en este celular.", { ok: true, boton: "Desactivar avisos" });
       }
     } catch (e) { /* sigue abajo */ }
-    mostrar("Recibe una notificación si el camión sale tarde o antes de su hora.", { boton: "Activar avisos" });
+    mostrar("Recibe una notificación cuando el camión se acerque a tu calle, o si sale tarde o antes de su hora.", { boton: "Activar avisos" });
   }
 
+  cargarCalles();
   iniciar();
 })();
