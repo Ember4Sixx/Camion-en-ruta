@@ -47,8 +47,12 @@
   }
 
   // Fecha local "AAAA-MM-DD" (el avance de las calles vale solo para el día de hoy).
+  // El día cambia a las 2:00 a. m. (no a medianoche): el camión sigue enviando posición después
+  // de las 00:00 y esas calles siguen siendo del recorrido de la noche anterior. Debe coincidir
+  // con public.dia_operativo() de la base de datos y con el reinicio de las 2:00 a. m.
+  const HORA_CAMBIO_DIA = 2;
   const diaLocal = (d) => {
-    const x = new Date(d);
+    const x = new Date(new Date(d).getTime() - HORA_CAMBIO_DIA * 3600 * 1000);
     return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0");
   };
 
