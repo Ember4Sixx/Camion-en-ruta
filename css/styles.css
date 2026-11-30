@@ -200,3 +200,21 @@ th { background: var(--fondo-alt); }
 .demo-avisos h4 { margin: 0 0 .3rem; }
 .demo-controls input { font: inherit; padding: .5rem; border-radius: 8px; border: 1px solid var(--borde); }
 .demo-avisos button:disabled { opacity: .6; cursor: wait; }
+
+/* Pop-up de avisos a pantalla completa (js/avisos.js) */
+.popup-avisos { position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; padding: 1rem; background: rgba(10, 40, 24, .88); overflow-y: auto; }
+.popup-avisos[hidden] { display: none; }
+body.popup-abierto { overflow: hidden; }
+.popup-caja { width: min(100%, 460px); background: #fff; border-radius: 20px; padding: 1.8rem 1.4rem 1.2rem; text-align: center; box-shadow: 0 10px 40px rgba(0, 0, 0, .4); }
+.popup-icono { font-size: 3rem; line-height: 1; margin: 0 0 .4rem; }
+.popup-caja h2 { font-size: 1.6rem; margin-bottom: .5rem; color: var(--verde-oscuro); }
+.popup-texto { color: var(--texto-suave); }
+.popup-formulario { display: grid; gap: .9rem; margin-top: 1rem; }
+.popup-formulario[hidden] { display: none; }
+.popup-etiqueta { display: block; text-align: left; font-weight: 600; }
+.popup-etiqueta select { display: block; margin-top: .3rem; width: 100%; padding: .75rem; font: inherit; font-size: 1.05rem; border: 2px solid var(--verde-marca); border-radius: 10px; background: #fff; }
+.popup-activar { width: 100%; font-size: 1.15rem; padding: .9rem 1.3rem; }
+.popup-activar:disabled { opacity: .5; cursor: not-allowed; }
+.popup-estado { min-height: 1.4em; margin: .8rem 0 0; font-weight: 600; color: var(--verde-oscuro); }
+.popup-estado.error { color: #b3261e; }
+.popup-cerrar { background: none; border: 0; font: inherit; font-size: .85rem; color: var(--texto-suave); text-decoration: underline; cursor: pointer; padding: .6rem; margin-top: .4rem; }

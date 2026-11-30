@@ -29,6 +29,7 @@
     boton.hidden = !op.boton;
     if (op.boton) boton.textContent = op.boton;
     boton.disabled = false;
+    if (popup) popupEstado(texto, op); // el pop-up repite el mismo mensaje
   }
 
   // La clave pública VAPID viene en base64url; el navegador la pide como bytes
@@ -65,11 +66,17 @@
       const r = await fetch(sb.url + "/rest/v1/calles?select=id,nombre&order=nombre", { headers: { apikey: sb.anonKey, Authorization: "Bearer " + sb.anonKey } });
       if (!r.ok) throw new Error(r.status);
       const calles = await r.json();
-      selCalle.innerHTML = '<option value="">Elige tu calle (opcional)</option>' +
-        calles.map((c) => '<option value="' + c.id + '">' + c.nombre + "</option>").join("");
+      const opciones = calles.map((c) => '<option value="' + c.id + '">' + c.nombre + "</option>").join("");
+      selCalle.innerHTML = '<option value="">Elige tu calle (opcional)</option>' + opciones;
       selCalle.value = calleGuardada();
+      if (popupSelect) {
+        popupSelect.innerHTML = '<option value="">Elige tu calle…</option>' + opciones;
+        popupSelect.value = calleGuardada();
+        popupBoton.disabled = !popupSelect.value;
+      }
     } catch (e) {
       selCalle.innerHTML = '<option value="">No se pudieron cargar las calles</option>';
+      if (popupSelect) popupSelect.innerHTML = '<option value="">No se pudieron cargar las calles</option>';
     }
   }
 
@@ -104,6 +111,8 @@
       let sub = await reg.pushManager.getSubscription();
       if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: claveEnBytes(clave) });
       await guardar(sub, selCalle ? selCalle.value : null);
+      try { localStorage.setItem(GUARDADA, selCalle ? selCalle.value : ""); } catch (e) { /* sin almacenamiento */ }
+      cerrarPopup();
       mostrar("Avisos activados" + (nombreCalle() ? " para " + nombreCalle() : "") + ". Te llegará una notificación cuando el camión se acerque" + (nombreCalle() ? " a tu calle" : "") + " o si se retrasa o se adelanta, aunque cierres esta página.", { ok: true, boton: "Desactivar avisos" });
     } catch (e) {
       mostrar("No se pudieron activar los avisos (" + e.message + "). Revisa tu conexión e inténtalo otra vez.", { error: true, boton: "Activar avisos" });
@@ -130,6 +139,87 @@
     else activar();
   });
 
+  // ---------- Pop-up de pantalla completa (a quien todavía no tiene avisos) ----------
+  // Sale cada vez que se abre la página hasta que el vecino active los avisos y elija su calle.
+  // Se puede cerrar ("Ahora no"), pero está hecho para animarlo a activarlos.
+  let popup = null, popupSelect = null, popupBoton = null, popupMsg = null;
+
+  function crearPopup() {
+    popup = document.createElement("div");
+    popup.className = "popup-avisos";
+    popup.hidden = true;
+    popup.setAttribute("role", "dialog");
+    popup.setAttribute("aria-modal", "true");
+    popup.setAttribute("aria-labelledby", "popup-titulo");
+    popup.innerHTML =
+      '<div class="popup-caja">' +
+        '<p class="popup-icono" aria-hidden="true">🚛</p>' +
+        '<h2 id="popup-titulo">¡No dejes que el camión te gane!</h2>' +
+        '<p class="popup-texto">Dinos tu calle y activa los avisos: te mandamos una notificación al celular cuando el camión esté por llegar a tu calle. Es gratis, no pedimos tu nombre ni tu número.</p>' +
+        '<div class="popup-formulario">' +
+          '<label class="popup-etiqueta">Mi calle<select id="popup-calle"><option value="">Cargando calles…</option></select></label>' +
+          '<button type="button" class="btn btn-primary popup-activar" disabled>Activar avisos</button>' +
+        '</div>' +
+        '<p class="popup-estado" role="status" aria-live="polite"></p>' +
+        '<button type="button" class="popup-cerrar">Ahora no</button>' +
+      '</div>';
+    document.body.appendChild(popup);
+    popupSelect = popup.querySelector("#popup-calle");
+    popupBoton = popup.querySelector(".popup-activar");
+    popupMsg = popup.querySelector(".popup-estado");
+    popupSelect.addEventListener("change", () => { popupBoton.disabled = !popupSelect.value; });
+    popupBoton.addEventListener("click", () => {
+      if (!popupSelect.value) return;
+      if (selCalle) selCalle.value = popupSelect.value; // misma elección en la tarjeta de la página
+      popupBoton.disabled = true;
+      activar();
+    });
+    popup.querySelector(".popup-cerrar").addEventListener("click", cerrarPopup);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") cerrarPopup(); });
+  }
+
+  function popupEstado(texto, op) {
+    popupMsg.textContent = texto;
+    popupMsg.className = "popup-estado" + (op && op.error ? " error" : "");
+    if (popupSelect.value) popupBoton.disabled = false;
+  }
+
+  function abrirPopup(soloMensaje) {
+    if (!popup) return;
+    // soloMensaje: el navegador no puede activar avisos; se muestra la explicación y nada más
+    popup.querySelector(".popup-formulario").hidden = !!soloMensaje;
+    if (soloMensaje) { popupMsg.textContent = soloMensaje; popupMsg.className = "popup-estado"; }
+    popup.hidden = false;
+    document.body.classList.add("popup-abierto");
+    (soloMensaje ? popup.querySelector(".popup-cerrar") : popupSelect).focus();
+  }
+
+  function cerrarPopup() {
+    if (!popup || popup.hidden) return;
+    popup.hidden = true;
+    document.body.classList.remove("popup-abierto");
+  }
+
+  async function revisarPopup() {
+    if (!clave || !sb.url) return;                       // avisos sin configurar: no molestar
+    crearPopup();
+    if (!soporta) {
+      return abrirPopup(esIOS && !enPantallaInicio
+        ? "En iPhone: toca Compartir → \"Agregar a pantalla de inicio\", abre la página desde ese ícono y activa los avisos ahí."
+        : "Este navegador no permite notificaciones. Abre esta página con Chrome en Android para recibir los avisos de tu calle.");
+    }
+    if (Notification.permission === "denied") {
+      return abrirPopup("Bloqueaste las notificaciones de esta página. Para recibir los avisos: toca el candado junto a la dirección → Notificaciones → Permitir, y recarga la página.");
+    }
+    let activo = false;
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      const sub = reg && (await reg.pushManager.getSubscription());
+      activo = !!sub && Notification.permission === "granted" && !!calleGuardada();
+    } catch (e) { /* se muestra el pop-up */ }
+    if (!activo) abrirPopup(null);
+  }
+
   // ---------- Estado inicial ----------
   async function iniciar() {
     if (!clave || !sb.url) return mostrar("Los avisos todavía no están configurados en esta página.");
@@ -146,7 +236,8 @@
       const reg = await navigator.serviceWorker.getRegistration();
       const sub = reg && (await reg.pushManager.getSubscription());
       if (sub && Notification.permission === "granted") {
-        guardar(sub, calleGuardada() || null).catch(() => {}); // por si se borró en Supabase, se vuelve a guardar
+        if (calleGuardada()) guardar(sub, calleGuardada()).catch(() => {}); // por si se borró en Supabase, se vuelve a guardar
+        else return mostrar("Elige tu calle para recibir los avisos de tu calle.", { boton: "Activar avisos" });
         return mostrar("Avisos activados en este celular.", { ok: true, boton: "Desactivar avisos" });
       }
     } catch (e) { /* sigue abajo */ }
@@ -155,4 +246,5 @@
 
   cargarCalles();
   iniciar();
+  revisarPopup();
 })();
