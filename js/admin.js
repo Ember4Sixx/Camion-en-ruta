@@ -56,7 +56,7 @@
   async function entrar() {
     const esAdmin = await sb.rpc("es_admin");
     if (esAdmin.error || esAdmin.data !== true) {
-      await sb.auth.signOut();
+      await sb.auth.signOut({ scope: "local" });
       mostrar(false);
       return msg("Esta cuenta no es de administrador. Pide que la agreguen a la tabla admins.", true);
     }
@@ -74,7 +74,7 @@
     if (error) return msg("No se pudo entrar: " + error.message, true);
     entrar();
   });
-  $("#b-salir").addEventListener("click", async () => { clearInterval(mapaTimer); await sb.auth.signOut(); mostrar(false); msg(""); });
+  $("#b-salir").addEventListener("click", async () => { clearInterval(mapaTimer); await sb.auth.signOut({ scope: "local" }); mostrar(false); msg(""); });
 
   // ---------- pestañas ----------
   let pestanaActual = "resumen";
