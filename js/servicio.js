@@ -128,7 +128,7 @@
     }
     const todas = Object.values(horas).sort();
     if (todas.length && !id) {
-      return "El camión suele pasar entre las " + todas[0] + " y las " + todas[todas.length - 1] + ", según tu tramo. Elige tu calle y tu tramo en “Avísame” para ver tu hora.";
+      return "El camión suele pasar entre las " + todas[0] + " y las " + todas[todas.length - 1] + ", según tu cuadra. Elige tu calle y tu cuadra en “Avísame” para ver tu hora.";
     }
     return est && est.hora_inicio ? "El camión suele empezar a las " + est.hora_inicio + ". Saca tu basura un poco antes." : "";
   }
@@ -183,7 +183,7 @@
       cubierta.append(t, p);
       if (hora) { const h = document.createElement("p"); h.className = "srv-hora"; h.textContent = hora; cubierta.append(h); }
       const a = document.createElement("p");
-      a.innerHTML = '<a href="#avisos">Activa los avisos</a> para recibir la hora de tu tramo en el celular.';
+      a.innerHTML = '<a href="#avisos">Activa los avisos</a> para recibir la hora de tu cuadra en el celular.';
       cubierta.append(a);
       ml.append(cubierta);
     }
@@ -197,6 +197,16 @@
       cache = null;
       await pintar();
     } catch (e) { console.warn("No se pudo leer el estado del servicio", e); }
+  }
+
+  // La lista "Estado por calle" (main.js) cuenta "N tramos": aquí se muestra como "N cuadras"
+  const lista = document.getElementById("lista-calles");
+  if (lista) {
+    const cambiar = () => lista.querySelectorAll(".street-count").forEach((e) => {
+      if (/tramo/.test(e.textContent)) e.textContent = e.textContent.replace("tramos", "cuadras").replace("tramo", "cuadra");
+    });
+    new MutationObserver(cambiar).observe(lista, { childList: true, subtree: true });
+    cambiar();
   }
 
   revisar();

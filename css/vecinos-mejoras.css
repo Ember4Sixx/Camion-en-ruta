@@ -1,0 +1,25 @@
+/* Mejoras de lectura y accesibilidad de vecinos.html (se carga después de styles.css) */
+html { font-size: 106.25%; }                       /* letra base un poco más grande */
+body { line-height: 1.55; }
+
+/* Foco siempre visible con teclado */
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid #1a73e8; outline-offset: 2px;
+}
+
+/* Botones y campos fáciles de tocar (mínimo 44 px) */
+.btn, button, select, summary { min-height: 44px; }
+select { font-size: 1rem; }
+
+/* Listas plegables (Estado por calle) */
+.plegable > summary { display: flex; align-items: center; justify-content: space-between; gap: .6rem; cursor: pointer; list-style: none; }
+.plegable > summary::-webkit-details-marker { display: none; }
+.plegable > summary h3 { margin: 0; }
+.plegable > summary::after { content: "▾"; font-size: 1.1rem; transition: transform .15s; }
+.plegable:not([open]) > summary::after { transform: rotate(-90deg); }
+
+/* Calles de los horarios: se pliegan dentro de la tabla */
+.horario-calles > summary { cursor: pointer; color: #14532d; font-weight: 600; min-height: 0; }
+.horario-calles > div { margin-top: .4rem; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

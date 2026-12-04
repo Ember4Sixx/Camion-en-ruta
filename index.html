@@ -4,8 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://bltyftujdfowhyjsjjrj.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https://unpkg.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org; connect-src 'self' https://bltyftujdfowhyjsjjrj.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'">
   <title>Panel · Camión En Ruta</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="css/styles.css">
   <style>
     .panel-box { max-width: 920px; margin: 0 auto; display: grid; gap: 1rem; }
@@ -34,6 +35,11 @@
     #msg { min-height: 1.4em; margin: 0; }
     #msg.error { color: #b3261e; }
     #msg.ok { color: #14532d; }
+    #mapa-admin { display: grid; gap: 1rem; }
+    #map { height: min(62vh, 480px); min-height: 280px; border-radius: 12px; border: 1px solid var(--borde, #d0d5dd); }
+    details.caja summary { cursor: pointer; font-weight: 700; padding: .3rem 0; }
+    .tabla tr.enlace { cursor: pointer; }
+    .tabla tr.enlace:hover, .tabla tr.enlace:focus { background: rgba(20, 83, 45, .08); outline: none; }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -59,11 +65,29 @@
             <button type="button" data-tab="avisos" aria-selected="false">Avisos</button>
             <button type="button" data-tab="vecinos" aria-selected="false">Vecinos</button>
             <button type="button" data-tab="conductores" aria-selected="false">Conductores</button>
-            <button type="button" data-tab="avance" aria-selected="false">Avance de tramos</button>
+            <button type="button" data-tab="avance" aria-selected="false">Avance de cuadras</button>
+            <button type="button" data-tab="mapa" aria-selected="false">Mapa y algoritmo</button>
           </nav>
           <button class="btn btn-ghost" id="b-salir" type="button">Cerrar sesión</button>
         </div>
         <div id="vista" style="display:grid;gap:1rem" aria-live="polite"></div>
+        <section id="mapa-admin" hidden>
+          <div class="card caja">
+            <h2>Mapa en vivo</h2>
+            <div id="map" role="region" aria-label="Mapa de las cuadras y del camión"></div>
+            <p class="muted" id="mapa-info" style="margin:0"></p>
+            <div class="fila" style="font-size:.9rem">
+              <span><b style="color:#9aa0a6">━</b> gris: aún no pasa</span>
+              <span><b style="color:#e8b400">━</b> amarillo: próximo</span>
+              <span><b style="color:#2e9e5b">━</b> verde: recolectando</span>
+              <span><b style="color:#1a1a1a">━</b> negro: ya pasó</span>
+            </div>
+          </div>
+          <details class="card caja" id="algoritmo">
+            <summary>Cómo decide el sistema (algoritmo, ruta y horas aprendidas)</summary>
+            <div id="algoritmo-cuerpo"><p class="muted">Cargando…</p></div>
+          </details>
+        </section>
       </div>
 
       <p id="msg" role="status"></p>
@@ -71,7 +95,11 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="js/config.js"></script>
+  <script src="js/estado.js"></script>
+  <script src="js/data-source.js"></script>
+  <script src="js/map.js"></script>
   <script src="js/admin.js"></script>
 </body>
 </html>

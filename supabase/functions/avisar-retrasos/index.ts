@@ -214,7 +214,7 @@ export function mensajeSinServicio(lugar: string | null, hora: string, esTipica:
   };
 }
 
-// ---------- Aviso "el camión llega a tu tramo (o calle)" (aprende el recorrido real) ----------
+// ---------- Aviso "el camión llega a tu cuadra (o calle)" (aprende el recorrido real) ----------
 
 type Suscrito = { endpoint: string; calle_id: string | null; ruta_id: string | null; tramo_id?: string | null };
 type AvanceFila = { ruta_id: string; tramo_id: string; estado: string; actualizado: string };
@@ -311,10 +311,10 @@ export function avisosPorCalle(
 
 export function mensajeCalle(nombre: string, faltan: number, prueba = false): Mensaje {
   return {
-    titulo: `El camión llega a tu tramo${prueba ? " (prueba)" : ""}`,
+    titulo: `El camión llega a tu cuadra${prueba ? " (prueba)" : ""}`,
     cuerpo: faltan === 0
       ? `El camión está pasando por ${nombre}. Saca tus residuos ahora.`
-      : `El camión va hacia ${nombre}: ${faltan === 1 ? "falta 1 tramo" : `faltan ${faltan} tramos`} para que llegue. Ve sacando tus residuos.`,
+      : `El camión va hacia ${nombre}: ${faltan === 1 ? "falta 1 cuadra" : `faltan ${faltan} cuadras`} para que llegue. Ve sacando tus residuos.`,
     url: URL_PAGINA, tag: "calle-" + nombre,
   };
 }
@@ -445,12 +445,12 @@ Deno.serve(async (req) => {
       }
       const tipo = cuerpo.tipo === "retraso" || cuerpo.tipo === "adelanto" || cuerpo.tipo === "cerca" ? cuerpo.tipo : null;
       if (cuerpo.tipo === "calle") {
-        const r = await enviar(sb, null, mensajeCalle("tu tramo", 2, true));
+        const r = await enviar(sb, null, mensajeCalle("tu cuadra", 2, true));
         return json({ prueba: true, tipo: "calle", ...r });
       }
       if (cuerpo.tipo === "sin_servicio") {
         const { data } = await sb.from("horarios").select("hora_inicio").order("hora_inicio").limit(1);
-        const r = await enviar(sb, null, mensajeSinServicio("tu tramo", String(data?.[0]?.hora_inicio ?? "19:00").slice(0, 5), true, true));
+        const r = await enviar(sb, null, mensajeSinServicio("tu cuadra", String(data?.[0]?.hora_inicio ?? "19:00").slice(0, 5), true, true));
         return json({ prueba: true, tipo: "sin_servicio", ...r });
       }
       if (cuerpo.tipo === "personalizado") {
@@ -522,7 +522,7 @@ Deno.serve(async (req) => {
       (r.tipo === "adelanto" ? adelantos : r.tipo === "cerca" ? llegadas : retrasos).push({ ...r, ...envio });
     }
 
-    // Avisos "el camión llega a tu tramo" (según el recorrido que el sistema aprendió)
+    // Avisos "el camión llega a tu cuadra" (según el recorrido que el sistema aprendió)
     const inicioDia = new Date(Date.parse(fecha + "T00:00:00Z") - LIMA_UTC_MIN * 60_000);
     const hace = new Date(ahora.getTime() - REPETIR_MIN * 60_000).toISOString();
     const [tr, av, ca, su, avv, tz] = await Promise.all([

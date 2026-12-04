@@ -2,7 +2,7 @@
    Camión En Ruta · avisos (vecinos.html)
    Botón "Activar avisos": pide permiso de notificaciones, crea la
    suscripción del navegador y la guarda en Supabase junto con el TRAMO
-   del vecino (una calle tiene varios tramos y el camión pasa por cada
+   del vecino (una calle tiene varias cuadras y el camión pasa por cada
    uno a una hora distinta). La función avisar-retrasos le manda avisos
    aunque la página esté cerrada (el service worker sw.js los muestra).
    Necesita en js/config.js:  avisos: { vapidPublica: "..." }
@@ -30,7 +30,7 @@
   if (!selTramo && selCalle && selCalle.parentElement) {
     const et = document.createElement("label");
     et.className = selCalle.parentElement.className;
-    et.appendChild(document.createTextNode("Mi tramo"));
+    et.appendChild(document.createTextNode("Mi cuadra"));
     selTramo = document.createElement("select");
     selTramo.id = "avisos-tramo";
     et.appendChild(selTramo);
@@ -117,7 +117,7 @@
     }
     const lista = TRAMOS.filter((t) => t.calle_id === calleId);
     sel.disabled = false;
-    sel.replaceChildren(opcion("", "¿En qué tramo vives?"));
+    sel.replaceChildren(opcion("", "¿En qué cuadra vives?"));
     lista.forEach((t) => sel.appendChild(opcion(t.id, etiqueta(t))));
     sel.value = lista.length === 1 ? lista[0].id : (valor || "");
   }
@@ -173,12 +173,12 @@
     const reg = await navigator.serviceWorker.getRegistration().catch(() => null);
     const sub = reg && (await reg.pushManager.getSubscription().catch(() => null));
     if (!sub || Notification.permission !== "granted") return; // todavía no activó: se guarda al activar
-    if (!tramo) return mostrar("Elige tu tramo para recibir el aviso en el momento justo.", { boton: "Desactivar avisos" });
+    if (!tramo) return mostrar("Elige tu cuadra para recibir el aviso en el momento justo.", { boton: "Desactivar avisos" });
     try {
       await guardar(sub, tramo);
       mostrar("Listo: te avisaremos cuando el camión se acerque a " + textoTramo(tramo) + ".", { ok: true, boton: "Desactivar avisos" });
     } catch (e) {
-      mostrar("No se pudo guardar tu tramo (" + e.message + "). Inténtalo otra vez.", { error: true, boton: "Desactivar avisos" });
+      mostrar("No se pudo guardar tu cuadra (" + e.message + "). Inténtalo otra vez.", { error: true, boton: "Desactivar avisos" });
     }
   }
 
@@ -196,7 +196,7 @@
 
   async function activar() {
     const tramo = selTramo ? selTramo.value : "";
-    if (!tramo) return mostrar("Elige tu calle y tu tramo para activar los avisos.", { error: true, boton: "Activar avisos" });
+    if (!tramo) return mostrar("Elige tu calle y tu cuadra para activar los avisos.", { error: true, boton: "Activar avisos" });
     boton.disabled = true;
     estado.textContent = "Activando…";
     try {
@@ -210,7 +210,7 @@
       await guardar(sub, tramo);
       try { localStorage.setItem(GUARDADO, tramo); localStorage.setItem(VERSION_CLAVE, VERSION_REGISTRO); } catch (e) { /* sin almacenamiento */ }
       cerrarPopup();
-      mostrar("Avisos activados para " + textoTramo(tramo) + ". Te llegará una notificación cuando el camión se acerque a tu tramo o si se retrasa o se adelanta, aunque cierres esta página.", { ok: true, boton: "Desactivar avisos" });
+      mostrar("Avisos activados para " + textoTramo(tramo) + ". Te llegará una notificación cuando el camión se acerque a tu cuadra o si se retrasa o se adelanta, aunque cierres esta página.", { ok: true, boton: "Desactivar avisos" });
     } catch (e) {
       mostrar("No se pudieron activar los avisos (" + e.message + "). Revisa tu conexión e inténtalo otra vez.", { error: true, boton: "Activar avisos" });
     }
@@ -269,10 +269,10 @@
       '<div class="popup-caja">' +
         '<p class="popup-icono" aria-hidden="true">🚛</p>' +
         '<h2 id="popup-titulo">¡No dejes que el camión te gane!</h2>' +
-        '<p class="popup-texto">Dinos tu calle y tu tramo (el camión pasa por cada tramo a una hora distinta) y activa los avisos: te mandamos una notificación cuando esté por llegar a donde vives. Es gratis, no pedimos tu nombre ni tu número.</p>' +
+        '<p class="popup-texto">Dinos tu calle y tu cuadra (el camión pasa por cada cuadra a una hora distinta) y activa los avisos: te mandamos una notificación cuando esté por llegar a donde vives. Es gratis, no pedimos tu nombre ni tu número.</p>' +
         '<div class="popup-formulario">' +
           '<label class="popup-etiqueta">Mi calle<select id="popup-calle"><option value="">Cargando calles…</option></select></label>' +
-          '<label class="popup-etiqueta">Mi tramo<select id="popup-tramo" disabled><option value="">Primero elige tu calle</option></select></label>' +
+          '<label class="popup-etiqueta">Mi cuadra<select id="popup-tramo" disabled><option value="">Primero elige tu calle</option></select></label>' +
           '<button type="button" class="btn btn-primary popup-activar" disabled>Activar avisos</button>' +
         '</div>' +
         '<p class="popup-estado" role="status" aria-live="polite"></p>' +
@@ -328,7 +328,7 @@
     if (!soporta) {
       return abrirPopup(esIOS && !enPantallaInicio
         ? "En iPhone: toca Compartir → \"Agregar a pantalla de inicio\", abre la página desde ese ícono y activa los avisos ahí."
-        : "Este navegador no permite notificaciones. Abre esta página con Chrome en Android para recibir los avisos de tu tramo.");
+        : "Este navegador no permite notificaciones. Abre esta página con Chrome en Android para recibir los avisos de tu cuadra.");
     }
     if (Notification.permission === "denied") {
       return abrirPopup("Bloqueaste las notificaciones de esta página. Para recibir los avisos: toca el candado junto a la dirección → Notificaciones → Permitir, y recarga la página.");
@@ -359,11 +359,11 @@
       const sub = reg && (await reg.pushManager.getSubscription());
       if (sub && Notification.permission === "granted") {
         if (tramoGuardado()) guardar(sub, tramoGuardado()).catch(() => {}); // por si se borró en Supabase, se vuelve a guardar
-        else return mostrar("Elige tu calle y tu tramo para recibir los avisos.", { boton: "Activar avisos" });
+        else return mostrar("Elige tu calle y tu cuadra para recibir los avisos.", { boton: "Activar avisos" });
         return mostrar("Avisos activados en este celular.", { ok: true, boton: "Desactivar avisos" });
       }
     } catch (e) { /* sigue abajo */ }
-    mostrar("Recibe una notificación cuando el camión se acerque a tu tramo, o si sale tarde o antes de su hora.", { boton: "Activar avisos" });
+    mostrar("Recibe una notificación cuando el camión se acerque a tu cuadra, o si sale tarde o antes de su hora.", { boton: "Activar avisos" });
   }
 
   llenarTramos(selTramo, "", "");
