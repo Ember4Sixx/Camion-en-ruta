@@ -25,6 +25,7 @@
         <a href="#ods12">ODS 12</a>
         <a href="#cuidado">Cuida el ambiente</a>
         <a href="#mapa">Mapa</a>
+        <a href="#avisos">Avisos</a>
         <a href="#horarios">Horarios</a>
         <a href="#acerca">Acerca del proyecto</a>
       </nav>
@@ -41,6 +42,7 @@
         </p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#mapa">Ver el mapa</a>
+          <a class="btn btn-ghost" href="#avisos">Recibir avisos</a>
           <a class="btn btn-ghost" href="#ods12">Conocer el ODS 12</a>
         </div>
         <ul class="hero-legend" aria-label="Significado de los colores">
@@ -123,8 +125,8 @@
       <div class="container">
         <div class="card avisos-card">
           <div class="avisos-texto">
-            <h2 id="avisos-titulo">Avísame cuando el camión se acerque a mi calle</h2>
-            <p class="muted">Elige tu calle y activa los avisos: te llegará una notificación al celular cuando el camión esté por llegar, o si se retrasa o se adelanta, aunque cierres esta página. No pedimos tu nombre ni tu número.</p>
+            <h2 id="avisos-titulo">Avísame cuando el camión se acerque a mi tramo</h2>
+            <p class="muted">Una calle puede tener varios tramos y el camión pasa por cada uno a una hora distinta. Elige tu calle y tu tramo y activa los avisos: te llegará una notificación al celular cuando el camión esté por llegar a donde vives, o si se retrasa o se adelanta, aunque cierres esta página. No pedimos tu nombre ni tu número.</p>
             <label class="avisos-calle">Mi calle
               <select id="avisos-calle"><option value="">Cargando calles…</option></select>
             </label>
@@ -175,6 +177,7 @@
   <script src="js/vecinos.js"></script>
   <script src="js/estado.js"></script>
   <script src="js/data-source.js"></script>
+  <script src="js/servicio.js"></script>
   <script src="js/map.js"></script>
   <script src="js/main.js"></script>
   <script src="js/avisos.js"></script>
