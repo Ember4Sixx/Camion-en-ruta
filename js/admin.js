@@ -45,7 +45,11 @@
     return data;
   }
   async function conMensaje(fn, ok) {
-    try { const r = await fn(); if (ok) msg(ok); return r; } catch (e) { msg(e.message, true); }
+    try { const r = await fn(); if (ok) msg(ok); return r; } catch (e) {
+      msg(e.message, true);
+      const v = $("#vista");                 // si la pestaña sigue en "Cargando…", mostrar el error ahí
+      if (v && v.textContent.trim() === "Cargando…") fallo(v, e);
+    }
   }
 
   // ---------- sesión ----------
@@ -82,7 +86,15 @@
     document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === nombre)));
     const v = $("#vista");
     v.replaceChildren(el("p", { class: "muted" }, "Cargando…"));
-    vistas[nombre](v);
+    let r;
+    try { r = vistas[nombre](v); } catch (e) { return fallo(v, e); }
+    if (r && r.catch) r.catch((e) => fallo(v, e));
+  }
+  function fallo(v, e) {
+    console.error(e);
+    v.replaceChildren(el("section", { class: "card caja" },
+      el("p", { class: "error" }, "No se pudo cargar esta pestaña: " + (e && e.message ? e.message : e)),
+      el("p", { class: "muted" }, "Prueba recargar la página con Ctrl + F5. Si sigue igual, copia este mensaje y envíalo.")));
   }
 
   // ---------- 1. Resumen y estado del servicio ----------
@@ -294,7 +306,7 @@
         const e = await AppData.estados();
         AppMap.pintarCalles(calles, e.estados, e.progreso);
         mapaListo = true;
-      } catch (err) { return msg("No se pudo dibujar el mapa: " + err.message, true); }
+      } catch (err) { console.error(err); $("#mapa-info").textContent = "No se pudo dibujar el mapa: " + err.message; return msg("No se pudo dibujar el mapa: " + err.message, true); }
     } else {
       window.dispatchEvent(new Event("resize"));   // Leaflet recalcula su tamaño al volver a mostrarse
     }
