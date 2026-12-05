@@ -245,18 +245,28 @@
   async function conductores(v) {
     const d = await conMensaje(() => rpc("admin_conductores"));
     if (!d) return;
-    const lista = d.dispositivos || [];
+    const lista = d.sesiones || [];
+    const enviando = lista.filter((u) => u.rol === "Conductor").length;
     v.replaceChildren(el("section", { class: "card caja" },
-      el("h2", null, "Celulares de conductores"),
-      el("p", { class: "muted" }, d.posicion ? "El camión mandó su ubicación por última vez " + hace(d.posicion.actualizado) + "." : "Todavía no llegó ninguna ubicación del camión."),
+      el("h2", null, "Sesiones iniciadas"),
+      el("p", { class: d.gps_activo ? "estado ok" : "muted", style: "margin:0" },
+        d.posicion
+          ? (d.gps_activo ? "Llegando ubicación del camión ahora. " : "Sin ubicación reciente: la última llegó ") + (d.gps_activo ? "" : hace(d.posicion.actualizado) + ".")
+          : "Todavía no llegó ninguna ubicación del camión."),
+      el("p", { class: "muted", style: "margin:0" },
+        "Que una cuenta tenga la sesión iniciada no significa que haya un conductor activo. Solo se marca «Conductor» a la sesión que está enviando la ubicación GPS en este momento; todas las demás figuran como «Administrador»."),
       lista.length
-        ? tabla(["Aparato", "Entró", "Última actividad", ""], lista.map((u) => [u.aparato, fecha(u.creado), hace(u.actividad),
+        ? tabla(["Cuenta", "Aparato", "Rol", "Entró", "Última actividad", ""], lista.map((u) => [
+            u.email || "—", u.aparato,
+            el("span", { class: "etiqueta " + (u.rol === "Conductor" ? "ok" : "") }, u.rol),
+            fecha(u.creado), hace(u.actividad),
             el("button", { class: "btn btn-ghost chico", type: "button", onclick: async () => {
-              if (!confirm("¿Cerrar la sesión de este celular? Tendrá que volver a entrar.")) return;
+              if (!confirm("¿Cerrar esta sesión? Quien la esté usando tendrá que volver a entrar.")) return;
               await conMensaje(() => rpc("admin_cerrar_dispositivo", { p_id: u.id }), "Sesión cerrada.");
               conductores(v);
             } }, "Cerrar sesión")]))
-        : el("p", { class: "muted" }, "No hay celulares con sesión abierta ahora mismo.")));
+        : el("p", { class: "muted" }, "No hay sesiones iniciadas ahora mismo."),
+      el("p", { class: "muted", style: "margin:0;font-size:.9rem" }, enviando ? enviando + " sesión enviando GPS." : "Ninguna sesión está enviando GPS.")));
   }
 
   // ---------- 5. Avance de tramos ----------

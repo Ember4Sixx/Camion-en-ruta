@@ -135,7 +135,8 @@
 
   const MOTIVO = {
     manual: "Hoy maneja un conductor de reemplazo que no tiene la aplicación, así que no podemos mostrar dónde está el camión.",
-    lejos: "Hoy el camión no está en la zona o lo maneja un reemplazo sin la aplicación, así que no podemos mostrar dónde está.",
+    lejos: "El camión todavía no está en la zona, o hoy lo maneja un reemplazo sin la aplicación. Por ahora no podemos mostrar su recorrido; si empieza a llegar, el mapa se activa solo.",
+    no_llega: "El camión no llegó a la zona a la hora prevista, así que por ahora no podemos mostrar dónde está. Si llega, el mapa se activa solo.",
     quieto: "El camión lleva un buen rato sin moverse y no podemos seguirlo hoy."
   };
 

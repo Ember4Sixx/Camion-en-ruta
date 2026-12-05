@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://bltyftujdfowhyjsjjrj.supabase.co wss://bltyftujdfowhyjsjjrj.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'">
   <title>Camión En Ruta · José Leonardo Ortiz</title>
-  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="manifest" href="manifest.webmanifest?v=20261205a">
   <meta name="theme-color" content="#14532d">
-  <link rel="icon" type="image/svg+xml" href="icons/camion.svg">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/camion-192.png">
-  <link rel="apple-touch-icon" href="icons/camion-192.png">
+  <link rel="icon" type="image/svg+xml" href="icons/camion.svg?v=20261205a">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/camion-192.png?v=20261205a">
+  <link rel="apple-touch-icon" href="icons/camion-192.png?v=20261205a">
   <meta name="description" content="Mira en el mapa si el camión recolector ya pasó por tu calle y recibe un aviso en tu celular. Un proyecto del ODS 12 en José Leonardo Ortiz, Chiclayo.">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="css/styles.css?v=20261204c">
-  <link rel="stylesheet" href="css/vecinos-mejoras.css?v=20261204c">
+  <link rel="stylesheet" href="css/styles.css?v=20261205a">
+  <link rel="stylesheet" href="css/vecinos-mejoras.css?v=20261205a">
 </head>
 <body>
   <noscript><p style="padding:1rem;margin:0;background:#fff3cd">Esta página necesita JavaScript para mostrar el mapa y activar los avisos.</p></noscript>
@@ -21,15 +21,15 @@
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="#inicio" aria-label="Camión En Ruta, inicio">
-        <img class="brand-logo" src="icons/camion.svg" width="36" height="36" alt="">
+        <img class="brand-logo" src="icons/camion.svg?v=20261205a" width="36" height="36" alt="">
         <span>Camión <strong>En Ruta</strong></span>
       </a>
       <button class="nav-toggle" aria-expanded="false" aria-controls="menu">Menú</button>
       <nav id="menu" class="nav" aria-label="Principal">
+        <a href="#ods12">ODS 12</a>
         <a href="#mapa">Mapa</a>
         <a href="#avisos">Avisos</a>
         <a href="#horarios">Horarios</a>
-        <a href="#ods12">ODS 12</a>
         <a href="#acerca">Acerca del proyecto</a>
       </nav>
     </div>
@@ -46,7 +46,31 @@
         </div>
       </div>
     </section>
-    <section id="mapa" class="section">
+    <section id="ods12" class="section">
+      <div class="container">
+        <h2>Un barrio más limpio también es ODS 12</h2>
+        <p class="section-intro">
+          El ODS 12 de las Naciones Unidas propone producir y consumir de forma más responsable y generar menos residuos.
+          Sacar tu basura a la hora correcta es una forma sencilla de aportar desde tu casa.
+        </p>
+        <div class="grid grid-3">
+          <article class="card">
+            <h3>Reducir</h3>
+            <p>Compra solo lo necesario y evita los envases de un solo uso.</p>
+          </article>
+          <article class="card">
+            <h3>Reutilizar y reciclar</h3>
+            <p>Dale otra vida a frascos y bolsas, y separa papel, cartón, plástico y vidrio.</p>
+          </article>
+          <article class="card">
+            <h3>Disponer bien</h3>
+            <p>Saca tus residuos en bolsas cerradas, poco antes de que pase el camión y nunca en esquinas, veredas ni canales.</p>
+          </article>
+        </div>
+        <p class="muted">Si te sirvió esta página, compártela con tus vecinos y comerciantes de la zona.</p>
+      </div>
+    </section>
+    <section id="mapa" class="section section-alt">
       <div class="container">
         <h2>Mapa de recolección</h2>
         <div id="aviso-datos" hidden></div>
@@ -100,31 +124,7 @@
         </div>
       </div>
     </section>
-    <section id="ods12" class="section">
-      <div class="container">
-        <h2>Un barrio más limpio también es ODS 12</h2>
-        <p class="section-intro">
-          El ODS 12 de las Naciones Unidas propone producir y consumir de forma más responsable y generar menos residuos.
-          Sacar tu basura a la hora correcta es una forma sencilla de aportar desde tu casa.
-        </p>
-        <div class="grid grid-3">
-          <article class="card">
-            <h3>Reducir</h3>
-            <p>Compra solo lo necesario y evita los envases de un solo uso.</p>
-          </article>
-          <article class="card">
-            <h3>Reutilizar y reciclar</h3>
-            <p>Dale otra vida a frascos y bolsas, y separa papel, cartón, plástico y vidrio.</p>
-          </article>
-          <article class="card">
-            <h3>Disponer bien</h3>
-            <p>Saca tus residuos en bolsas cerradas, poco antes de que pase el camión y nunca en esquinas, veredas ni canales.</p>
-          </article>
-        </div>
-        <p class="muted">Si te sirvió esta página, compártela con tus vecinos y comerciantes de la zona.</p>
-      </div>
-    </section>
-    <section id="acerca" class="section section-alt">
+    <section id="acerca" class="section">
       <div class="container">
         <h2>Acerca del proyecto</h2>
         <p>
@@ -146,14 +146,14 @@
   </footer>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-  <script src="js/config.js?v=20261204c"></script>
-  <script src="js/vecinos.js?v=20261204c"></script>
-  <script src="js/estado.js?v=20261204c"></script>
-  <script src="js/data-source.js?v=20261204c"></script>
-  <script src="js/servicio.js?v=20261204c"></script>
-  <script src="js/map.js?v=20261204c"></script>
-  <script src="js/main.js?v=20261204c"></script>
-  <script src="js/avisos.js?v=20261204c"></script>
-  <script src="js/plegables.js?v=20261204c"></script>
+  <script src="js/config.js?v=20261205a"></script>
+  <script src="js/vecinos.js?v=20261205a"></script>
+  <script src="js/estado.js?v=20261205a"></script>
+  <script src="js/data-source.js?v=20261205a"></script>
+  <script src="js/servicio.js?v=20261205a"></script>
+  <script src="js/map.js?v=20261205a"></script>
+  <script src="js/main.js?v=20261205a"></script>
+  <script src="js/avisos.js?v=20261205a"></script>
+  <script src="js/plegables.js?v=20261205a"></script>
 </body>
 </html>

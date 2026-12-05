@@ -6,8 +6,12 @@
   <meta name="robots" content="noindex, nofollow">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https://unpkg.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org; connect-src 'self' https://bltyftujdfowhyjsjjrj.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'">
   <title>Panel · Camión En Ruta</title>
+  <meta name="theme-color" content="#14532d">
+  <link rel="icon" type="image/svg+xml" href="icons/admin.svg?v=20261205a">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/admin-192.png?v=20261205a">
+  <link rel="apple-touch-icon" href="icons/admin-192.png?v=20261205a">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="css/styles.css?v=20261204c">
+  <link rel="stylesheet" href="css/styles.css?v=20261205a">
   <style>
     .panel-box { max-width: 920px; margin: 0 auto; display: grid; gap: 1rem; }
     .panel-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
@@ -25,7 +29,8 @@
     .estado.ok, .etiqueta.ok { color: #14532d; }
     .estado.aviso, .etiqueta.aviso { color: #8a5a00; }
     .estado.mal, .etiqueta.mal { color: #b3261e; }
-    .etiqueta { font-weight: 700; font-size: .85rem; }
+    .etiqueta { display: inline-block; font-weight: 700; font-size: .85rem; padding: .1rem .55rem; border-radius: 999px; background: rgba(0,0,0,.07); }
+    .etiqueta.ok { background: rgba(20,83,45,.12); }
     .tabla { overflow-x: auto; }
     .tabla table { width: 100%; border-collapse: collapse; font-size: .92rem; }
     .tabla th, .tabla td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid var(--borde, #e1e4e8); vertical-align: middle; }
@@ -47,7 +52,7 @@
   <main class="section">
     <div class="container panel-box">
       <div class="panel-cab">
-        <h1 style="margin:0">Panel de administración</h1>
+        <h1 style="margin:0;display:flex;align-items:center;gap:.6rem"><img src="icons/admin.svg?v=20261205a" width="36" height="36" alt="" style="border-radius:8px">Panel de administración</h1>
         <a class="btn btn-ghost" href="vecinos.html">Ver la página de vecinos</a>
       </div>
       <p class="muted" style="margin:0">Solo personal autorizado.</p>
@@ -96,10 +101,10 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="js/config.js?v=20261204c"></script>
-  <script src="js/estado.js?v=20261204c"></script>
-  <script src="js/data-source.js?v=20261204c"></script>
-  <script src="js/map.js?v=20261204c"></script>
-  <script src="js/admin.js?v=20261204c"></script>
+  <script src="js/config.js?v=20261205a"></script>
+  <script src="js/estado.js?v=20261205a"></script>
+  <script src="js/data-source.js?v=20261205a"></script>
+  <script src="js/map.js?v=20261205a"></script>
+  <script src="js/admin.js?v=20261205a"></script>
 </body>
 </html>

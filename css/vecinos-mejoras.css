@@ -23,3 +23,10 @@ select { font-size: 1rem; }
 .horario-calles > div { margin-top: .4rem; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Detalles visuales */
+section[id] { scroll-margin-top: 4.5rem; }            /* al ir a una sección, el menú fijo no la tapa */
+.brand { display: inline-flex; align-items: center; gap: .6rem; }
+.brand-logo { width: 36px; height: 36px; border-radius: 9px; flex: none; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: .7rem; }
+.card h3 { margin-top: 0; }
