@@ -5,26 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://bltyftujdfowhyjsjjrj.supabase.co wss://bltyftujdfowhyjsjjrj.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'">
   <title>Camión En Ruta · José Leonardo Ortiz</title>
-  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="manifest" href="manifest.webmanifest?v=20261205a">
   <meta name="theme-color" content="#14532d">
-  <link rel="icon" href="icons/camion.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icons/camion-192.png">
-  <meta name="description" content="Información sobre la recolección de residuos sólidos en José Leonardo Ortiz, Chiclayo, y ODS 12: Producción y Consumo Responsables.">
+  <link rel="icon" type="image/svg+xml" href="icons/camion.svg?v=20261205a">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/camion-192.png?v=20261205a">
+  <link rel="apple-touch-icon" href="icons/camion-192.png?v=20261205a">
+  <meta name="description" content="Mira en el mapa si el camión recolector ya pasó por tu calle y recibe un aviso en tu celular. Un proyecto del ODS 12 en José Leonardo Ortiz, Chiclayo.">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=20261205a">
+  <link rel="stylesheet" href="css/vecinos-mejoras.css?v=20261205a">
 </head>
 <body>
+  <noscript><p style="padding:1rem;margin:0;background:#fff3cd">Esta página necesita JavaScript para mostrar el mapa y activar los avisos.</p></noscript>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="#inicio" aria-label="Camión En Ruta, inicio">
-        <span class="brand-mark" aria-hidden="true">♻</span>
+        <img class="brand-logo" src="icons/camion.svg?v=20261205a" width="36" height="36" alt="">
         <span>Camión <strong>En Ruta</strong></span>
       </a>
       <button class="nav-toggle" aria-expanded="false" aria-controls="menu">Menú</button>
       <nav id="menu" class="nav" aria-label="Principal">
         <a href="#ods12">ODS 12</a>
-        <a href="#cuidado">Cuida el ambiente</a>
         <a href="#mapa">Mapa</a>
         <a href="#avisos">Avisos</a>
         <a href="#horarios">Horarios</a>
@@ -36,77 +38,45 @@
     <section id="inicio" class="hero">
       <div class="container hero-inner">
         <p class="eyebrow">José Leonardo Ortiz · Chiclayo</p>
-        <h1>Sabe cuándo pasa el camión y saca tus residuos a tiempo</h1>
-        <p class="lead">
-          Camión En Ruta te muestra, calle por calle, si el camión recolector todavía no pasó,
-          está cerca, está recolectando o ya terminó. Menos basura acumulada, calles más limpias.
-        </p>
+        <h1>Conoce cuándo pasa el camión y saca tus residuos a tiempo</h1>
+        <p class="lead">Mira en el mapa si el camión ya pasó por tu calle, está cerca, está recolectando o ya terminó.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#mapa">Ver el mapa</a>
           <a class="btn btn-ghost" href="#avisos">Recibir avisos</a>
-          <a class="btn btn-ghost" href="#ods12">Conocer el ODS 12</a>
         </div>
-        <ul class="hero-legend" aria-label="Significado de los colores">
-          <li><span class="dot dot-gris"></span> Aún no pasa</li>
-          <li><span class="dot dot-amarillo"></span> Próximo</li>
-          <li><span class="dot dot-verde"></span> Recolectando</li>
-          <li><span class="dot dot-negro"></span> Finalizado</li>
-        </ul>
       </div>
     </section>
     <section id="ods12" class="section">
       <div class="container">
-        <h2>ODS 12: Producción y Consumo Responsables</h2>
+        <h2>Un barrio más limpio también es ODS 12</h2>
         <p class="section-intro">
-          El Objetivo de Desarrollo Sostenible 12 de las Naciones Unidas busca que usemos los recursos
-          de forma eficiente y generemos menos residuos. Lo que hacemos en casa y en el barrio también cuenta.
+          El ODS 12 de las Naciones Unidas propone producir y consumir de forma más responsable y generar menos residuos.
+          Sacar tu basura a la hora correcta es una forma sencilla de aportar desde tu casa.
         </p>
         <div class="grid grid-3">
           <article class="card">
             <h3>Reducir</h3>
-            <p>Comprar solo lo necesario y evitar envases de un solo uso disminuye la cantidad de basura desde el origen.</p>
+            <p>Compra solo lo necesario y evita los envases de un solo uso.</p>
           </article>
           <article class="card">
             <h3>Reutilizar y reciclar</h3>
-            <p>Darle una segunda vida a frascos, bolsas y cartón, y separar materiales aprovechables, alarga la vida de los recursos.</p>
+            <p>Dale otra vida a frascos y bolsas, y separa papel, cartón, plástico y vidrio.</p>
           </article>
           <article class="card">
             <h3>Disponer bien</h3>
-            <p>Sacar los residuos en el horario correcto evita acumulaciones, malos olores, plagas y puntos críticos en la calle.</p>
+            <p>Saca tus residuos en bolsas cerradas, poco antes de que pase el camión y nunca en esquinas, veredas ni canales.</p>
           </article>
         </div>
+        <p class="muted">Si te sirvió esta página, compártela con tus vecinos y comerciantes de la zona.</p>
       </div>
     </section>
-    <section id="cuidado" class="section section-alt">
-      <div class="container">
-        <h2>Pequeñas acciones, gran diferencia</h2>
-        <div class="grid grid-2">
-          <article class="card">
-            <h3>Antes de que pase el camión</h3>
-            <ul class="check-list">
-              <li>Guarda los residuos en bolsas bien cerradas.</li>
-              <li>Sácalos poco antes del paso del camión, no el día anterior.</li>
-              <li>Revisa en el mapa si tu calle está en gris, amarillo, verde o negro.</li>
-            </ul>
-          </article>
-          <article class="card">
-            <h3>En casa y en el negocio</h3>
-            <ul class="check-list">
-              <li>Separa residuos orgánicos de los reciclables (papel, cartón, plástico, vidrio).</li>
-              <li>No dejes residuos en esquinas, veredas ni canales.</li>
-              <li>Comparte esta página con tus vecinos y comerciantes de la zona.</li>
-            </ul>
-          </article>
-        </div>
-      </div>
-    </section>
-    <section id="mapa" class="section">
+    <section id="mapa" class="section section-alt">
       <div class="container">
         <h2>Mapa de recolección</h2>
         <div id="aviso-datos" hidden></div>
         <div class="map-layout">
           <div class="map-wrap">
-            <div id="map" role="application" aria-label="Mapa interactivo de calles y estado de recolección"></div>
+            <div id="map" role="region" aria-label="Mapa de las calles y su estado de recolección. La lista «Estado por calle» tiene la misma información en texto."></div>
             <ul class="legend" aria-label="Leyenda del mapa">
               <li><span class="swatch swatch-gris"></span> Gris: el camión aún no pasa</li>
               <li><span class="swatch swatch-amarillo"></span> Amarillo: el camión está próximo</li>
@@ -115,9 +85,11 @@
             </ul>
           </div>
           <aside class="side-panel" aria-labelledby="lista-titulo">
-            <h3 id="lista-titulo">Estado por calle</h3>
-            <p class="muted" id="ultima-actualizacion">Cargando…</p>
-            <ul id="lista-calles" class="street-list" aria-live="polite"></ul>
+            <details class="plegable" id="lista-plegable" open>
+              <summary><h3 id="lista-titulo">Estado por calle</h3></summary>
+              <p class="muted" id="ultima-actualizacion">Cargando…</p>
+              <ul id="lista-calles" class="street-list" aria-live="polite"></ul>
+            </details>
           </aside>
         </div>
       </div>
@@ -127,7 +99,7 @@
         <div class="card avisos-card">
           <div class="avisos-texto">
             <h2 id="avisos-titulo">Avísame cuando el camión se acerque a mi cuadra</h2>
-            <p class="muted">Una calle puede tener varias cuadras y el camión pasa por cada uno a una hora distinta. Elige tu calle y tu cuadra y activa los avisos: te llegará una notificación al celular cuando el camión esté por llegar a donde vives, o si se retrasa o se adelanta, aunque cierres esta página. No pedimos tu nombre ni tu número.</p>
+            <p class="muted">Elige tu calle y tu cuadra, porque el camión pasa por cada cuadra a una hora distinta. Te llegará una notificación cuando esté por llegar a donde vives, o si se retrasa o se adelanta, aunque cierres esta página. No pedimos tu nombre ni tu número.</p>
             <label class="avisos-calle">Mi calle
               <select id="avisos-calle"><option value="">Cargando calles…</option></select>
             </label>
@@ -156,10 +128,10 @@
       <div class="container">
         <h2>Acerca del proyecto</h2>
         <p>
-          Camión En Ruta busca mejorar el acceso a la información sobre la recolección de residuos sólidos en una zona
-          delimitada de José Leonardo Ortiz. Está pensado para vecinos, comerciantes, personal de limpieza pública y toda la comunidad.
+          Camión En Ruta es un proyecto universitario que informa, calle por calle, cuándo pasa el camión recolector
+          por una zona de José Leonardo Ortiz. Es para vecinos, comerciantes y personal de limpieza pública.
         </p>
-        <h3>Fuentes</h3>
+        <h3>Fuente</h3>
         <ul>
           <li>Naciones Unidas: <a href="https://sdgs.un.org/es/goals/goal12" target="_blank" rel="noopener">ODS 12 – Producción y consumo responsables</a></li>
         </ul>
@@ -174,13 +146,14 @@
   </footer>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-  <script src="js/config.js"></script>
-  <script src="js/vecinos.js"></script>
-  <script src="js/estado.js"></script>
-  <script src="js/data-source.js"></script>
-  <script src="js/servicio.js"></script>
-  <script src="js/map.js"></script>
-  <script src="js/main.js"></script>
-  <script src="js/avisos.js"></script>
+  <script src="js/config.js?v=20261205a"></script>
+  <script src="js/vecinos.js?v=20261205a"></script>
+  <script src="js/estado.js?v=20261205a"></script>
+  <script src="js/data-source.js?v=20261205a"></script>
+  <script src="js/servicio.js?v=20261205a"></script>
+  <script src="js/map.js?v=20261205a"></script>
+  <script src="js/main.js?v=20261205a"></script>
+  <script src="js/avisos.js?v=20261205a"></script>
+  <script src="js/plegables.js?v=20261205a"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 /* ==========================================================
    Camión En Ruta · service worker de los avisos
-   Recibe las notificaciones de retraso aunque la página esté cerrada
+   Recibe las notificaciones aunque la página esté cerrada
    y abre vecinos.html cuando el vecino toca la notificación.
    Tiene que estar en la carpeta principal del sitio (junto a vecinos.html).
    ========================================================== */
@@ -18,9 +18,9 @@ self.addEventListener("push", (e) => {
   e.waitUntil(
     self.registration.showNotification(d.titulo || "Camión En Ruta", {
       body: d.cuerpo || "Hay novedades sobre el camión recolector.",
-      icon: "icons/camion-192.png",            // camioncito en color
-      badge: "icons/camion-insignia-96.png",   // silueta blanca para la barra de estado (Android)
-      tag: d.tag || "camion-en-ruta",     // un aviso nuevo de la misma ruta reemplaza al anterior
+      icon: "icons/camion-192.png",            // el camioncito, a color
+      badge: "icons/camion-insignia-96.png",   // icono pequeño de la barra de estado (Android)
+      tag: d.tag || "camion-en-ruta",          // un aviso nuevo de la misma ruta reemplaza al anterior
       renotify: true,
       data: { url: d.url || "vecinos.html" }
     })
