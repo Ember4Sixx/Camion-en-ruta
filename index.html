@@ -4,12 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://bltyftujdfowhyjsjjrj.supabase.co wss://bltyftujdfowhyjsjjrj.supabase.co; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https://unpkg.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org; connect-src 'self' https://bltyftujdfowhyjsjjrj.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'">
   <title>Panel · Camión En Ruta</title>
-  <link rel="icon" href="icons/admin.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icons/admin-192.png">
+  <meta name="theme-color" content="#14532d">
+  <link rel="icon" type="image/svg+xml" href="icons/admin.svg?v=20261205a">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/admin-192.png?v=20261205a">
+  <link rel="apple-touch-icon" href="icons/admin-192.png?v=20261205a">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=20261205a">
   <style>
     .panel-box { max-width: 920px; margin: 0 auto; display: grid; gap: 1rem; }
     .panel-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
@@ -27,7 +29,8 @@
     .estado.ok, .etiqueta.ok { color: #14532d; }
     .estado.aviso, .etiqueta.aviso { color: #8a5a00; }
     .estado.mal, .etiqueta.mal { color: #b3261e; }
-    .etiqueta { font-weight: 700; font-size: .85rem; }
+    .etiqueta { display: inline-block; font-weight: 700; font-size: .85rem; padding: .1rem .55rem; border-radius: 999px; background: rgba(0,0,0,.07); }
+    .etiqueta.ok { background: rgba(20,83,45,.12); }
     .tabla { overflow-x: auto; }
     .tabla table { width: 100%; border-collapse: collapse; font-size: .92rem; }
     .tabla th, .tabla td { text-align: left; padding: .45rem .6rem; border-bottom: 1px solid var(--borde, #e1e4e8); vertical-align: middle; }
@@ -37,15 +40,11 @@
     #msg { min-height: 1.4em; margin: 0; }
     #msg.error { color: #b3261e; }
     #msg.ok { color: #14532d; }
-    #map { height: 440px; border-radius: 12px; }
-    .dos-mapas { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; }
-    .dos-mapas h3 { margin: 0 0 .4rem; font-size: 1rem; }
-    .dos-mapas iframe { width: 100%; height: 440px; border: 1px solid var(--borde, #d0d5dd); border-radius: 12px; background: #fff; }
-    .leyenda { display: flex; flex-wrap: wrap; gap: .4rem 1rem; list-style: none; padding: 0; margin: .5rem 0 0; font-size: .9rem; }
-    .tabla.alta { max-height: 380px; overflow: auto; }
-    .tabla tr.fila-clic { cursor: pointer; }
-    .tabla tr.fila-clic:hover { background: rgba(20,83,45,.08); }
-    details > summary { cursor: pointer; font-weight: 600; }
+    #mapa-admin { display: grid; gap: 1rem; }
+    #map { height: min(62vh, 480px); min-height: 280px; border-radius: 12px; border: 1px solid var(--borde, #d0d5dd); }
+    details.caja summary { cursor: pointer; font-weight: 700; padding: .3rem 0; }
+    .tabla tr.enlace { cursor: pointer; }
+    .tabla tr.enlace:hover, .tabla tr.enlace:focus { background: rgba(20, 83, 45, .08); outline: none; }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -53,7 +52,7 @@
   <main class="section">
     <div class="container panel-box">
       <div class="panel-cab">
-        <h1 style="margin:0">Panel de administración</h1>
+        <h1 style="margin:0;display:flex;align-items:center;gap:.6rem"><img src="icons/admin.svg?v=20261205a" width="36" height="36" alt="" style="border-radius:8px">Panel de administración</h1>
         <a class="btn btn-ghost" href="vecinos.html">Ver la página de vecinos</a>
       </div>
       <p class="muted" style="margin:0">Solo personal autorizado.</p>
@@ -72,34 +71,28 @@
             <button type="button" data-tab="vecinos" aria-selected="false">Vecinos</button>
             <button type="button" data-tab="conductores" aria-selected="false">Conductores</button>
             <button type="button" data-tab="avance" aria-selected="false">Avance de cuadras</button>
+            <button type="button" data-tab="mapa" aria-selected="false">Mapa y algoritmo</button>
           </nav>
           <button class="btn btn-ghost" id="b-salir" type="button">Cerrar sesión</button>
         </div>
-        <section class="card caja" aria-labelledby="mapa-titulo">
-          <h2 id="mapa-titulo">Mapa en vivo</h2>
-          <p id="mapa-estado" class="muted" role="status"></p>
-          <div class="dos-mapas">
-            <div>
-              <h3>Lo que ves tú (GPS real)</h3>
-              <div id="map" role="application" aria-label="Mapa de calles y estado de recolección"></div>
-            </div>
-            <div>
-              <h3>Lo que ven los vecinos</h3>
-              <iframe src="vecinos.html?solomapa=1#mapa" title="Vista del mapa tal como la ven los vecinos" loading="lazy"></iframe>
+        <div id="vista" style="display:grid;gap:1rem" aria-live="polite"></div>
+        <section id="mapa-admin" hidden>
+          <div class="card caja">
+            <h2>Mapa en vivo</h2>
+            <div id="map" role="region" aria-label="Mapa de las cuadras y del camión"></div>
+            <p class="muted" id="mapa-info" style="margin:0"></p>
+            <div class="fila" style="font-size:.9rem">
+              <span><b style="color:#9aa0a6">━</b> gris: aún no pasa</span>
+              <span><b style="color:#e8b400">━</b> amarillo: próximo</span>
+              <span><b style="color:#2e9e5b">━</b> verde: recolectando</span>
+              <span><b style="color:#1a1a1a">━</b> negro: ya pasó</span>
             </div>
           </div>
-          <ul class="leyenda" aria-label="Colores del mapa">
-            <li><span class="swatch swatch-gris"></span> Aún no pasa</li>
-            <li><span class="swatch swatch-amarillo"></span> Próximo</li>
-            <li><span class="swatch swatch-verde"></span> Recolectando</li>
-            <li><span class="swatch swatch-negro"></span> Finalizado</li>
-          </ul>
-          <details id="algoritmo">
-            <summary>Ruta, algoritmo y horas aprendidas</summary>
-            <div id="algoritmo-cuerpo" style="display:grid;gap:.8rem;margin-top:.8rem"><p class="muted">Cargando…</p></div>
+          <details class="card caja" id="algoritmo">
+            <summary>Cómo decide el sistema (algoritmo, ruta y horas aprendidas)</summary>
+            <div id="algoritmo-cuerpo"><p class="muted">Cargando…</p></div>
           </details>
         </section>
-        <div id="vista" style="display:grid;gap:1rem" aria-live="polite"></div>
       </div>
 
       <p id="msg" role="status"></p>
@@ -108,10 +101,10 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="js/config.js"></script>
-  <script src="js/estado.js"></script>
-  <script src="js/data-source.js"></script>
-  <script src="js/map.js"></script>
-  <script src="js/admin.js"></script>
+  <script src="js/config.js?v=20261205a"></script>
+  <script src="js/estado.js?v=20261205a"></script>
+  <script src="js/data-source.js?v=20261205a"></script>
+  <script src="js/map.js?v=20261205a"></script>
+  <script src="js/admin.js?v=20261205a"></script>
 </body>
 </html>
