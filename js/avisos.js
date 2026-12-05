@@ -13,6 +13,7 @@
   const cfg = window.APP_CONFIG || {};
   const caja = document.getElementById("avisos");
   if (!caja) return;
+  if (window.top !== window.self) return; // dentro del panel de administración (vista de vecinos) no se piden avisos
   const boton = document.getElementById("avisos-boton");
   const estado = document.getElementById("avisos-estado");
   const selCalle = document.getElementById("avisos-calle");

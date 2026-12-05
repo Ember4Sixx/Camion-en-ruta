@@ -11,6 +11,12 @@
   "use strict";
   const cfg = window.APP_CONFIG || {};
   const sb = cfg.supabase || {};
+  // Vista "solo mapa" (la usa el panel de administración dentro de un marco)
+  if (/[?&]solomapa=1/.test(location.search)) {
+    const st = document.createElement("style");
+    st.textContent = ".site-header,.hero,.site-footer,.skip-link,main>section:not(#mapa){display:none!important}#mapa{padding:.5rem 0}#mapa h2{display:none}";
+    document.head.append(st);
+  }
   if (!sb.url || typeof AppData === "undefined") return;
 
   const H = { apikey: sb.anonKey, Authorization: "Bearer " + sb.anonKey, "Content-Type": "application/json" };
@@ -135,9 +141,9 @@
 
   const MOTIVO = {
     manual: "Hoy maneja un conductor de reemplazo que no tiene la aplicación, así que no podemos mostrar dónde está el camión.",
-    lejos: "El camión todavía no está en la zona, o hoy lo maneja un reemplazo sin la aplicación. Por ahora no podemos mostrar su recorrido; si empieza a llegar, el mapa se activa solo.",
-    no_llega: "El camión no llegó a la zona a la hora prevista, así que por ahora no podemos mostrar dónde está. Si llega, el mapa se activa solo.",
-    quieto: "El camión lleva un buen rato sin moverse y no podemos seguirlo hoy."
+    lejos: "Hoy el camión no está en la zona o lo maneja un reemplazo sin la aplicación, así que no podemos mostrar dónde está.",
+    quieto: "El camión lleva un buen rato sin moverse y no podemos seguirlo hoy.",
+    pausado: "El seguimiento del camión está pausado por ahora, así que no podemos mostrar dónde está."
   };
 
   function quitar() {
